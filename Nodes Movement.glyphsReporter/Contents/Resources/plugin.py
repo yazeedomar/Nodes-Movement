@@ -65,7 +65,7 @@ class NodesMovement(ReporterPlugin):
 		scale = self.getScale()
 
 		# ── Draw Ghost master filled gray ─────────────────────
-		NSColor.systemIndigoColor().colorWithAlphaComponent_(0.1).set()
+		NSColor.systemIndigoColor().colorWithAlphaComponent_(0.15).set()
 		layerA.completeBezierPath.fill()
 
 		# ── Draw nodes of ghost master ────────────────────────
