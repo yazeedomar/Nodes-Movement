@@ -26,8 +26,7 @@ import math
 import objc
 from GlyphsApp import Glyphs, GSOFFCURVE
 from AppKit import (NSColor, NSBezierPath, NSKeyedArchiver, NSAffineTransform,
-	NSGraphicsContext, NSCompositingOperationMultiply, NSCompositingOperationScreen,
-	NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua)
+	NSGraphicsContext, NSCompositingOperationMultiply, NSCompositingOperationScreen)
 
 MIN_DELTA = 0.5  # ignore movements smaller than this (font units)
 OUTLINE_WIDTH = 1.0  # eye-on outlines, in screen points
@@ -113,9 +112,6 @@ _PALETTE = (
 OUTLINE_ALPHA = 0.5  # outlines stay lighter than the arrows
 FILL_ALPHA = 0.1  # fill of the first eye-on layer only, so fills never overlap
 DIM = 0.5  # with some nodes selected, everything not linked to them is dimmed to this
-# System colors resolve under these, so they follow Glyphs' canvas, not the app
-_LIGHT = NSAppearance.appearanceNamed_(NSAppearanceNameAqua)
-_DARK = NSAppearance.appearanceNamed_(NSAppearanceNameDarkAqua)
 
 
 def colorForIndex(index):
@@ -221,8 +217,6 @@ def drawRelations(layer, outlines, chain, scale, dark, focus):
 	"""
 	context = NSGraphicsContext.currentContext()
 	context.saveGraphicsState()
-	appearance = NSAppearance.currentAppearance()
-	NSAppearance.setCurrentAppearance_(_DARK if dark else _LIGHT)
 	try:
 		context.setCompositingOperation_(
 			NSCompositingOperationScreen if dark else NSCompositingOperationMultiply)
@@ -260,7 +254,6 @@ def drawRelations(layer, outlines, chain, scale, dark, focus):
 			drawChain([nodesOf[l] for l, _ in chain] + [onCurveNodes(layer, layer)],
 				[c for _, c in chain], scale, dim, focus)
 	finally:
-		NSAppearance.setCurrentAppearance_(appearance)
 		context.restoreGraphicsState()
 
 
