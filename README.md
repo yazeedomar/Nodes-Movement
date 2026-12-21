@@ -17,9 +17,7 @@ See how every node travels between your masters. Nodes Movement is a Reporter pl
 - **Font Axes sliders (Glyphs 4):** move the sliders in the Font Axes panel and the arrows follow the shape live
 - **Light and dark mode:** colors adapt to a light or dark canvas
 
-Node focus, with three eye-on masters and one node selected:
-
-![Selected node in focus](images/node-focus.webp)
+![Nodes Movement in action: arrows, master colors, node focus and Font Axes sliders](images/nodes-movement-demo.webp)
 
 ## What's New in 0.5
 - The first master is now shown with a soft colored fill instead of colored outlines. The outlines needed a change to your Glyphs settings, and the fill doesn't, so your settings are never touched.
