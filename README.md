@@ -12,14 +12,18 @@ See how every node travels between your masters. Nodes Movement is a Reporter pl
 ## Features
 - **Arrows:** show how every on-curve node moves from master to master
 - **Glyphs' eye icons:** turn on a master's eye to compare it
-- **A color for every master:** each master has its own outline color instead of all-gray outlines
+- **A color for every master:** each master's dots and arrows have their own color, and the first master gets a soft fill
 - **Node focus:** select one or more nodes to highlight their arrows; other nodes and arrows are dimmed
 - **Font Axes sliders (Glyphs 4):** move the sliders in the Font Axes panel and the arrows follow the shape live
 - **Light and dark mode:** colors adapt to a light or dark canvas
 
-Node focus, with two eye-on masters and one node selected:
+Node focus, with three eye-on masters and one node selected:
 
 ![Selected node in focus](images/node-focus.webp)
+
+## What's New in 0.5
+- The first master is now shown with a soft colored fill instead of colored outlines. The outlines needed a change to your Glyphs settings, and the fill doesn't, so your settings are never touched.
+- Fixes an issue where the eye-on outline color could stay hidden after a crash or quit
 
 ## Installation
 1. Download this repository.
@@ -33,16 +37,9 @@ Node focus, with two eye-on masters and one node selected:
 4. Select nodes to focus on them. Click the empty canvas to see all arrows again.
 
 Good to know:
-- Eye-on layers that are not masters or brace/bracket layers (such as backups) get an outline only, without arrows.
-- Arrows are hidden while the Text or Hand tool is active; the outlines stay.
+- Eye-on layers that are not masters or brace/bracket layers (such as backups) get no arrows.
+- Arrows are hidden while the Text or Hand tool is active; the fill stays.
 - Masters that are not compatible get no arrows.
-
-## What's New in 0.4
-- Works with Glyphs 3 and Glyphs 4
-- Compare many masters at once, each in its own color
-- Works with the Font Axes sliders (Glyphs 4)
-- Clearer outlines with a soft fill
-- Node focus: select nodes to highlight their movement
 
 ## Credits
 Arrow visualisation of point movement inspired by Laurence Penney's [Samsa](https://github.com/Lorp/samsa). No Samsa code is used.

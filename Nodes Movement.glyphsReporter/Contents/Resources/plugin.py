@@ -15,7 +15,7 @@
 import objc
 from GlyphsApp import Glyphs
 from GlyphsApp.plugins import ReporterPlugin
-from AppKit import NSTimer, NSNotificationCenter, NSApplicationWillTerminateNotification
+from AppKit import NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua
 
 import nodesmovement_core as core
 
@@ -30,7 +30,6 @@ class NodesMovement(ReporterPlugin):
 			'es': 'Movimiento de nodos',
 			'pt': 'Movimento de nós',
 		})
-		self.observedLayers = []
 		# Looked up here, not at import, so a renamed tool class can't stop the plugin from loading
 		self.quietTools = []
 		for name in ("GlyphsToolText", "GlyphsToolHand"):
@@ -40,86 +39,36 @@ class NodesMovement(ReporterPlugin):
 				pass
 
 	@objc.python_method
-	def start(self):
-		# Put Glyphs' eye-outline color back if Glyphs quit while it was hidden
-		core.restoreEyeColor()
-		NSNotificationCenter.defaultCenter().addObserver_selector_name_object_(
-			self, "applicationWillTerminate:", NSApplicationWillTerminateNotification, None)
-		# Reporters get no "switched off" call, so check once a second
-		self.timer = NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
-			1.0, self, "checkActive:", None, True)
-		self.timer.setTolerance_(0.5)
+	def background(self, layer):
+		# Soft fill of the first eye-on layer, under Glyphs' own eye outlines
+		eyeLayers, _, preview = core.relations(layer)
+		if not eyeLayers:
+			return
+		core.drawFill(layer, eyeLayers, self.focusFor(layer, self.showArrows()))
+		if preview:  # Glyphs draws no eye outlines at a Font Axes slider position
+			core.drawEyeLines(layer, eyeLayers, self.getScale(), self.isDarkCanvas())
 
 	@objc.python_method
 	def foreground(self, layer):
-		# Foreground, because Glyphs paints its eye outlines over the background.
-		# The blend mode in drawRelations keeps the edited master's outline on top.
-		self.watchEyes(layer)
-		if core.hideEyeColor():  # first draw: hide Glyphs' eye outlines, we draw our own
-			Glyphs.redraw()
-		outlines, chain = core.relations(layer)
-		if not outlines:
+		# Dots and arrows on top; the blend mode in drawRelations keeps the
+		# edited master's outline visible
+		eyeLayers, chain, _ = core.relations(layer)
+		if not eyeLayers:
 			return
-		if self.showArrows():
-			focus = core.selectedNodes(layer)
-		else:
-			chain, focus = [], None  # Text/Hand tool: keep the outlines, no arrows, no dimming
-		core.drawRelations(layer, outlines, chain, self.getScale(), self.isDarkCanvas(), focus)
-
-	def checkActive_(self, timer):
-		active = self in Glyphs.activeReporters
-		if core.eyeColorHidden() and not active:
-			core.restoreEyeColor()
-			Glyphs.redraw()
-		# Let go of the observed layers once the plugin is off or their font closed
-		if self.observedLayers and (not active or not self.observedFontIsOpen()):
-			self.unwatchEyes()
+		arrows = self.showArrows()
+		core.drawRelations(layer, eyeLayers, chain if arrows else [],
+			self.getScale(), self.isDarkCanvas(), self.focusFor(layer, arrows))
 
 	@objc.python_method
-	def observedFontIsOpen(self):
-		try:
-			font = self.observedLayers[0].parent.parent
-		except Exception:
-			return False
-		return font in Glyphs.fonts
+	def focusFor(self, layer, arrows):
+		"""Selected nodes to focus on; none (no dimming) with the Text or Hand tool."""
+		return core.selectedNodes(layer) if arrows else None
 
 	@objc.python_method
 	def isDarkCanvas(self):
-		try:
-			return bool(self.controller.graphicView().drawDark())
-		except Exception:
-			return False
-
-	def applicationWillTerminate_(self, notification):
-		core.restoreEyeColor()
-
-	# ── Live update when an eye icon is toggled ──────────────
-
-	@objc.python_method
-	def watchEyes(self, layer):
-		"""Observe the eye (visible) of every layer of the current glyph."""
-		glyph, _ = core.sourceGlyph(layer)  # the real glyph, also in Font Axes preview
-		layers = list(glyph.layers) if glyph is not None else []
-		if [l.layerId for l in layers] == [l.layerId for l in self.observedLayers]:
-			return
-		self.unwatchEyes()
-		for l in layers:
-			l.addObserver_forKeyPath_options_context_(self, "visible", 0, None)
-		self.observedLayers = layers
-
-	@objc.python_method
-	def unwatchEyes(self):
-		for l in self.observedLayers:
-			try:
-				l.removeObserver_forKeyPath_(self, "visible")
-			except Exception:
-				pass
-		self.observedLayers = []
-
-	def observeValueForKeyPath_ofObject_change_context_(self, keyPath, obj, change, context):
-		Glyphs.redraw()
-
-	# ─────────────────────────────────────────────────────────
+		"""Glyphs sets the drawing appearance to dark for a dark canvas."""
+		names = [NSAppearanceNameAqua, NSAppearanceNameDarkAqua]
+		return NSAppearance.currentAppearance().bestMatchFromAppearancesWithNames_(names) == NSAppearanceNameDarkAqua
 
 	@objc.python_method
 	def showArrows(self):
